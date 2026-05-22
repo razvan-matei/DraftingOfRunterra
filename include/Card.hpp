@@ -40,6 +40,5 @@ public:
     const std::vector<std::string>& getKeywords() const { return keywords; }
 
     bool hasRegion(const std::string& region) const;
-    const std::string& getId() const { return cardCode; }
     void debugPrint() const;
 };
