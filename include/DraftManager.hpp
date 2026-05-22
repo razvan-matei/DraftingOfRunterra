@@ -25,8 +25,27 @@ public:
     ~DraftManager() = default;
 
     void nextRound(const Repository<Card>& allCards) {
-        if (currentRound <= maxRounds && currentStrategy) {
-            currentChoices = currentStrategy->generateChoices(allCards, draftDeck, choicesPerRound);
+        if (currentRound > maxRounds || !currentStrategy) return;
+
+        currentChoices.clear();
+        std::vector<std::shared_ptr<Card>> candidates = 
+            currentStrategy->generateChoices(allCards, draftDeck, choicesPerRound);
+
+        for (const auto& card : candidates) {
+            if (currentChoices.size() >= static_cast<size_t>(choicesPerRound)) {
+                break;
+            }
+            if (!card->isCollectible()) {
+                continue;
+            }
+            if (draftDeck.getCardCount(card) >= 3) {
+                continue;
+            }
+            auto it = std::find(currentChoices.begin(), currentChoices.end(), card);
+            if (it != currentChoices.end()) {
+                continue; 
+            }
+            currentChoices.push_back(card);
         }
     }
 

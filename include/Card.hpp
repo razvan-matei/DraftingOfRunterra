@@ -18,6 +18,7 @@ private:
     int health;
     std::vector<std::string> regions;
     std::vector<std::string> keywords;
+    bool collectible;
 
 public:
     explicit Card(const nlohmann::json& json, const std::string& setID);
@@ -40,5 +41,6 @@ public:
     const std::vector<std::string>& getKeywords() const { return keywords; }
 
     bool hasRegion(const std::string& region) const;
+    bool isCollectible() const { return collectible; }
     void debugPrint() const;
 };
