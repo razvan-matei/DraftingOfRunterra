@@ -47,6 +47,9 @@ public:
             }
             currentChoices.push_back(card);
         }
+        if (currentChoices.empty()) {
+        std::cerr << "WARNING: Strategy generated candidates, but ALL were filtered out as illegal/uncollectible!\n";
+    }
     }
 
     bool makePick(int choiceIndex, const Repository<Card>& allCards) {

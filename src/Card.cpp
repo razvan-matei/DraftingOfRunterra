@@ -11,7 +11,8 @@ Card::Card(const nlohmann::json& json, const std::string& setID)
       setIdentifier(setID),
       cost(json.value("cost", 0)),
       attack(json.value("attack", 0)),
-      health(json.value("health", 0)) {
+      health(json.value("health", 0)),
+      collectible(json.value("collectible", false)) {
 
     if (json.contains("subtypes") && json["subtypes"].is_array()) {
         for (const auto& st : json["subtypes"]) {

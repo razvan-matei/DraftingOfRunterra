@@ -67,6 +67,33 @@ namespace LoR {
             std::vector<int> cardNumbers;
         };
 
+        // Returns the faction integer ID per Riot's official spec
+        static int getFactionId(const std::string& regStr) {
+            if (regStr == "DE") return 0;   // Demacia
+            if (regStr == "FR") return 1;   // Freljord
+            if (regStr == "IO") return 2;   // Ionia
+            if (regStr == "NX") return 3;   // Noxus
+            if (regStr == "PZ") return 4;   // Piltover & Zaun
+            if (regStr == "SI") return 5;   // Shadow Isles
+            if (regStr == "BW") return 6;   // Bilgewater
+            if (regStr == "SH") return 7;   // Shurima
+            if (regStr == "MT") return 9;   // Mount Targon (NOT 8)
+            if (regStr == "BC") return 10;  // Bandle City
+            if (regStr == "RU") return 12;  // Runeterra Origins
+            throw std::runtime_error("Unknown region code prefix encountered: " + regStr);
+        }
+
+        // Returns the minimum library version required to encode a given faction
+        static int getFactionMinVersion(const std::string& regStr) {
+            if (regStr == "DE" || regStr == "FR" || regStr == "IO" ||
+                regStr == "NX" || regStr == "PZ" || regStr == "SI") return 1;
+            if (regStr == "BW" || regStr == "MT") return 2;
+            if (regStr == "SH") return 3;
+            if (regStr == "BC") return 4;
+            if (regStr == "RU") return 5;
+            return 1;
+        }
+
         static void encodeGroup(const std::vector<CardCodeAndCount>& cards, std::vector<uint8_t>& bytes) {
             std::unordered_map<std::string, std::vector<CardCodeAndCount>> groups;
             for (const auto& c : cards) {
@@ -88,14 +115,9 @@ namespace LoR {
 
                 encodeVarint(static_cast<uint32_t>(groupCards.size()), bytes);
                 encodeVarint(static_cast<uint32_t>(std::stoi(prefix.substr(0, 2))), bytes);
-                
-                // Static mapping for region string abbreviations to core indices
+
                 std::string regStr = prefix.substr(2, 2);
-                static std::vector<std::string> regions = {"DE", "FR", "IO", "NX", "PZ", "SI", "BW", "MT", "SH", "BC", "RU"};
-                auto it = std::find(regions.begin(), regions.end(), regStr);
-                int regionId = (it != regions.end()) ? static_cast<int>(std::distance(regions.begin(), it)) : 0;
-                
-                encodeVarint(static_cast<uint32_t>(regionId), bytes);
+                encodeVarint(static_cast<uint32_t>(getFactionId(regStr)), bytes);
 
                 for (const auto& c : groupCards) {
                     encodeVarint(static_cast<uint32_t>(std::stoi(c.cardCode.substr(4, 3))), bytes);
@@ -106,9 +128,19 @@ namespace LoR {
     public:
         static std::string encode(const std::vector<CardCodeAndCount>& deck) {
             std::vector<uint8_t> bytes;
-            
-            // Format 1, Version 5 wrapper (covers standard modern dynamic set formatting rules)
-            bytes.push_back(0x15); 
+
+            // Determine the minimum version needed based on factions present in deck
+            int minVersion = 1;
+            for (const auto& c : deck) {
+                if (c.cardCode.size() >= 4) {
+                    std::string regStr = c.cardCode.substr(2, 2);
+                    int v = getFactionMinVersion(regStr);
+                    if (v > minVersion) minVersion = v;
+                }
+            }
+
+            // Format=1 (high nibble), Version=minVersion (low nibble)
+            bytes.push_back(static_cast<uint8_t>((1 << 4) | (minVersion & 0xF)));
 
             std::vector<CardCodeAndCount> copies3, copies2, copies1;
             for (const auto& c : deck) {
