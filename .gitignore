@@ -1,0 +1,42 @@
+# ── Build output ──────────────────────────────────────────────────────────────
+build/
+out/
+.cache/
+
+# ── vcpkg installed packages ─────────────────
+vcpkg_installed/
+
+# ── Compiled binary ───────────────────────────────────────────────────────────
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+
+# ── CMake generated files ─────────────────────────────────────────────────────
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# ── IDE and editor artifacts ──────────────────────────────────────────────────
+.vs/
+.vscode/
+*.suo
+*.user
+*.sln
+*.vcxproj
+*.vcxproj.filters
+.idea/
+
+# ── OS artifacts ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Compiler / object files ───────────────────────────────────────────────────
+*.o
+*.obj
