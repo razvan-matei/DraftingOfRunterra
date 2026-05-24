@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include <vector>
+#include <iostream>
 #include "Deck.hpp"
 #include "DraftStrategy.hpp"
 #include "Repository.hpp"
